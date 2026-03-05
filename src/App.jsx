@@ -4,6 +4,30 @@ function App() {
   const [monthlyInvestment, setMonthlyInvestment] = useState("");
   const [annualReturn, setAnnualReturn] = useState("");
   const [years, setYears] = useState("");
+  const [result, setResult] = useState(null);
+  const [growthData, setGrowthData] = useState([]);
+
+  function calculateWealth() {
+    const P = Number(monthlyInvestment);
+    const r = Number(annualReturn) / 100;
+    const t = Number(years);
+
+    let wealth = 0;
+    let data = [];
+
+    for (let year = 1; year <= t; year++) {
+      for (let month = 1; month <= 12; month++) {
+        wealth += P;
+        wealth *= 1 + r / 12;
+      }
+      data.push({
+        year: year,
+        value: wealth.toFixed(2),
+      });
+    }
+    setGrowthData(data);
+    setResult(wealth.toFixed(2));
+  }
 
   return (
     <div
@@ -13,7 +37,7 @@ function App() {
         flexDirection: "column",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "0f172a",
+        backgroundColor: "#0f172a",
         color: "white",
         fontFamily: "sans-serif",
       }}
@@ -54,11 +78,12 @@ function App() {
           style={{ padding: "0.6rem", borderRadius: "6px", border: "none" }}
         />
         <button
+          onClick={calculateWealth}
           style={{
             padding: "0.7rem",
             borderRadius: "6px",
             border: "none",
-            backgroundcolor: "2563eb",
+            backgroundColor: "#2563eb",
             color: "white",
             fontWeight: "bold",
             cursor: "pointer",
@@ -66,6 +91,21 @@ function App() {
         >
           Calculate
         </button>
+
+        {result && (
+          <h2 style={{ marginTop: "1rem" }}>Future Wealth: ₹{result}</h2>
+        )}
+        {growthData.length > 0 && (
+          <div style={{ marginTop: "2rem" }}>
+            <h3>Growth Over Time</h3>
+
+            {growthData.map((item) => (
+              <p key={item.year}>
+                Year {item.year}: ₹{item.value}
+              </p>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
