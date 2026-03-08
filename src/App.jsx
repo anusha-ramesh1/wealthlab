@@ -1,3 +1,11 @@
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
 import { useState } from "react";
 
 function App() {
@@ -22,7 +30,7 @@ function App() {
       }
       data.push({
         year: year,
-        value: wealth.toFixed(2),
+        value: Number(wealth.toFixed(2)),
       });
     }
     setGrowthData(data);
@@ -99,11 +107,13 @@ function App() {
           <div style={{ marginTop: "2rem" }}>
             <h3>Growth Over Time</h3>
 
-            {growthData.map((item) => (
-              <p key={item.year}>
-                Year {item.year}: ₹{item.value}
-              </p>
-            ))}
+            <LineChart width={500} height={300} data={growthData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="year" />
+              <YAxis width={80} />
+              <Tooltip />
+              <Line type="monotone" dataKey="value" stroke="#3b82f6" />
+            </LineChart>
           </div>
         )}
       </div>
