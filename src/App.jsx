@@ -14,18 +14,36 @@ function App() {
   const [years, setYears] = useState("");
   const [result, setResult] = useState(null);
   const [growthData, setGrowthData] = useState([]);
+  const [totalInvested, setTotalInvested] = useState(0);
+  const [totalReturns, setTotalReturns] = useState(0);
+  const [error, setError] = useState("0");
 
   function calculateWealth() {
     const P = Number(monthlyInvestment);
     const r = Number(annualReturn) / 100;
     const t = Number(years);
 
+    if (!P || !r || !t) {
+      setError("Please fill all the fields with valid values.");
+      return;
+    }
+
+    if (P <= 0 || r <= 0 || t <= 0) {
+      setError("Ensure values greater than 0.");
+      return;
+    }
+
+    setError("");
+    const rate = r / 100;
+
     let wealth = 0;
     let data = [];
+    let invested = 0;
 
     for (let year = 1; year <= t; year++) {
       for (let month = 1; month <= 12; month++) {
         wealth += P;
+        invested += P;
         wealth *= 1 + r / 12;
       }
       data.push({
@@ -34,7 +52,9 @@ function App() {
       });
     }
     setGrowthData(data);
-    setResult(wealth.toFixed(2));
+    setTotalInvested(invested);
+    setTotalReturns(wealth - invested);
+    setResult(wealth);
   }
 
   return (
@@ -100,8 +120,16 @@ function App() {
           Calculate
         </button>
 
+        {error && <p style={{ color: "red", marginTop: "1rem" }}>{error}</p>}
+
         {result && (
-          <h2 style={{ marginTop: "1rem" }}>Future Wealth: ₹{result}</h2>
+          <>
+            <h2 style={{ marginTop: "1rem" }}>
+              Future Wealth: ₹{result.toFixed(2)}
+            </h2>
+            <p> Total Invested: ₹{totalInvested.toFixed(2)} </p>
+            <p> Total Returns: ₹{totalReturns.toFixed(2)} </p>
+          </>
         )}
         {growthData.length > 0 && (
           <div style={{ marginTop: "2rem" }}>
